@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>열 번째 종이 울리지 않는 성당</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Serif+KR:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 고요하고 서늘한 고딕 성당, 속삭이는 짧은 문장
+   IDEA: 열 번째 종이 울리지 않는 성당 — 타로 카드 한 장이 방 하나
+   PICTURE: 2등신 천사 캐릭터와 각 방의 장면이 화면의 주인공
+   COLOUR and TYPE: 먹빛 #0c0b0f, 상아 #ece4d4, 금박 #d2ad66, 핏빛 #b3404f / Cinzel + Noto Serif KR
+   LAYOUT: 휴대폰 한 열, 위 HUD · 가운데 장면 · 아래 조작 */
+:root{color-scheme:dark;--bg:#0c0b0f;--deep:#050406;--panel:#15131a;--line:#3a3440;--ink:#ece4d4;--mute:#a89f8f;--dim:#8a8174;--gold:#d2ad66;--blood:#b3404f;--rose:#e08a95;--ice:#9fb4c7}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--deep);color:var(--ink)}
+body{font:16px/1.6 'Noto Serif KR',serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#app{max-width:440px;min-height:100dvh;margin:0 auto;background:radial-gradient(ellipse 90% 45% at 50% 28%,#1f1822 0%,var(--bg) 70%);padding:22px 18px 26px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+#app.in{animation:fade .5s ease}
+@keyframes fade{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
+.lat{font-family:Cinzel,serif;letter-spacing:.18em}
+h1{font-size:clamp(28px,8.4vw,36px);font-weight:900;line-height:1.2;margin:0;text-align:center;text-wrap:balance}
+h2{font-size:21px;font-weight:900;margin:2px 0 0;line-height:1.25}
+p{margin:0}
+.mute{color:var(--mute)}.dim{color:var(--dim)}.gold{color:var(--gold)}.center{text-align:center}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.btn{min-height:54px;width:100%;border:1px solid var(--gold);background:rgba(210,173,102,.08);color:var(--ink);font-weight:600;font-size:16px;letter-spacing:.06em;transition:background .2s}
+@media (hover:hover){.btn:hover{background:rgba(210,173,102,.18)}}
+.btn.ghost{border-color:var(--line);background:transparent;color:var(--mute);font-weight:400;font-size:14px;min-height:48px}
+.btn.red{border-color:var(--blood);background:rgba(179,64,79,.1)}
+.btn:disabled{opacity:.35;cursor:default}
+.col{display:flex;flex-direction:column;gap:10px}.mt-auto{margin-top:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ib{width:44px;height:44px;border:1px solid var(--line);background:transparent;color:var(--mute);display:grid;place-items:center;flex:none}
+.eyebrow{font-family:Cinzel,serif;font-size:11px;letter-spacing:.2em;color:var(--gold)}
+.por{flex:none;width:46px;height:54px;overflow:hidden;border:1px solid var(--line);background:#0c0b0f;display:grid;place-items:center}
+input.name{height:52px;width:100%;border:1px solid var(--line);background:#0a090c;color:var(--ink);font:inherit;font-size:17px;text-align:center;letter-spacing:.1em}
+/* cards */
+.card{border:1px solid #2c2731;background:#121015;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 4px;height:178px;text-align:center;transition:transform .2s,box-shadow .2s}
+.card .no{font-family:Cinzel,serif;font-size:13px}.card .nm{font-size:12px;font-weight:600}.card .kw{font-family:Cinzel,serif;font-size:9px;letter-spacing:.12em}
+.card.done{border-color:var(--gold);background:#1a1610;color:var(--gold)}
+.card.open{border:1.5px solid var(--ink);background:#1d1922;box-shadow:0 0 26px rgba(210,173,102,.35);animation:breathe 2.4s ease-in-out infinite}
+.card.lock{color:var(--dim)}
+button.card:not(:disabled):hover{transform:translateY(-3px)}
+@keyframes breathe{50%{box-shadow:0 0 40px rgba(210,173,102,.55)}}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.big{width:210px;height:330px;margin:0 auto;border:1.5px solid var(--gold);background:#15120e;padding:9px;box-shadow:0 0 40px rgba(210,173,102,.25);animation:flip .8s ease}
+.big>div{height:100%;border:1px solid #5a4e3c;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 8px;text-align:center}
+@keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
+.say{border:1px solid var(--line);background:rgba(21,19,26,.92);padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.say .who{font-family:Cinzel,serif;font-size:10px;letter-spacing:.18em;color:var(--gold)}
+.say p{font-size:15px;margin-top:4px}
+.clue{border:1px dashed #5a4e3c;background:#120f0c;padding:12px 14px;font-size:14px;color:#cbb68c}
+/* hermit */
+.meter{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute);margin-top:10px}
+.bar{flex:1;height:4px;background:#2c2731}.bar i{display:block;height:4px;background:var(--gold);transition:width .1s linear}
+.stage{position:relative;height:min(56dvh,460px);margin:12px -18px 0;touch-action:none;overflow:hidden;user-select:none;background:#0d0b10}
+.stage>svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.dark{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,70%),rgba(5,4,6,0) 0,rgba(5,4,6,0) 62px,rgba(5,4,6,.88) 112px,#050406 160px)}
+.lamp{position:absolute;width:30px;height:48px;transform:translate(-50%,10%);pointer-events:none;filter:drop-shadow(0 0 10px rgba(243,212,142,.8))}
+.feather{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:transparent;padding:0;display:grid;place-items:center;opacity:.55}
+.feather.lit{opacity:1;animation:glint 1s ease-in-out infinite}.feather.got{display:none}
+@keyframes glint{50%{filter:drop-shadow(0 0 8px #f3d48e)}}
+.inv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.inv div{height:44px;border:1px solid #2c2731;display:grid;place-items:center;font-size:12px;color:var(--dim)}
+.inv div.on{border-color:var(--gold);color:var(--gold)}
+.tip{font-size:13px;color:var(--mute);margin-top:10px;min-height:42px;text-align:center}
+.veil{position:absolute;inset:0;background:rgba(5,4,6,.93);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:32px;z-index:20;text-align:center;animation:fade .4s}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;max-width:360px;width:calc(100% - 40px);background:#1a1610;border:1px solid var(--gold);color:var(--ink);padding:12px 16px;font-size:14px;text-align:center;transition:.35s;z-index:50;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+/* loop */
+.ticks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:12px}
+.ticks i{height:4px;background:#2c2731;transition:background .3s}.ticks i.on{background:var(--gold)}
+.cor{position:relative;height:min(50dvh,430px);margin:12px -18px 0;background:radial-gradient(ellipse 30% 22% at 50% 52%,#2a2130 0%,#08070a 80%)}
+.cor svg{position:absolute;inset:0;width:100%;height:100%}
+.cor.go{animation:walk .55s ease}.cor.back{animation:back .55s ease}
+@keyframes walk{0%{opacity:1;transform:scale(1)}45%{opacity:0;transform:scale(1.25)}55%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}
+@keyframes back{0%{opacity:1}45%{opacity:0;transform:scale(.8)}100%{opacity:1}}
+.flash{animation:flash .8s}
+@keyframes flash{0%{box-shadow:inset 0 0 0 999px rgba(179,64,79,.45)}100%{box-shadow:none}}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* judgment */
+.page{width:100%;display:block;border:1px solid #5a4e3c;background:#16120c}
+#forg{touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none}
+.plabel{font-size:12px;color:var(--dim);margin:12px 0 6px;display:flex;justify-content:space-between}
+/* hanged */
+.hang{transition:transform 1.1s cubic-bezier(.6,0,.3,1);display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.hang.flip{transform:rotate(180deg)}
+.ins{transform:rotate(180deg);border:1px solid #5a4e3c;padding:14px;text-align:center;font-size:15px;color:#cbb68c;background:#120f0c}
+.disp{height:56px;border:1px solid var(--line);display:grid;place-items:center;font-family:Cinzel,serif;font-size:26px;letter-spacing:.3em;background:#0a090c}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad button{height:50px;border:1px solid var(--line);background:var(--panel);font-family:Cinzel,serif;font-size:18px}
+.pad button:active{background:#262130}
+/* choir */
+.choir{display:grid;gap:6px;margin:14px -6px 0}
+.mask{border:0;background:transparent;padding:0;aspect-ratio:2/3}
+.mask svg{width:100%;height:100%;overflow:visible}
+.mask .bd{transform-box:fill-box;transform-origin:50% 100%}
+.mask.live .bd{animation:breath var(--bt,2.2s) ease-in-out infinite}
+@keyframes breath{50%{transform:scale(1.035,var(--bs,1.05))}}
+.mask.live .eye{animation:blink 3.4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.mask.sway .bd{animation:sway 3s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(1.6deg)}}
+.mask .crk{display:none}.mask.cracked .crk{display:inline}.mask.cracked{opacity:.45}
+/* trial */
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.opt{min-height:54px;border:1px solid var(--line);background:var(--panel);text-align:left;padding:12px 16px;font-size:15px;transition:border-color .2s}
+@media (hover:hover){.opt:hover{border-color:var(--gold)}}
+.opt{display:flex;align-items:center;gap:12px;font-family:Cinzel,'Noto Serif KR',serif;letter-spacing:.04em;-webkit-tap-highlight-color:transparent}
+.opt .note{color:var(--gold);font-size:14px;flex:none}
+.opt.pick{border-color:var(--gold);background:#2a2214;box-shadow:0 0 18px rgba(210,173,102,.35)}
+.opt:focus{outline:none}.opt:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#opts.swap{animation:fade .45s ease}
+.halos{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.halos i{width:26px;height:8px;border:1.5px solid #3a3440;border-radius:50%;transition:.4s}
+/* ending */
+.ecard{display:flex;width:min(100%,304px);height:540px;margin:6px auto 0;border:1.5px solid var(--gold);background:radial-gradient(ellipse 80% 50% at 50% 40%,#2a2018 0%,#0c0b0f 75%);padding:10px;box-shadow:0 0 50px rgba(210,173,102,.25);animation:flip 1s ease}
+.ecard>div{flex:1;border:1px solid #5a4e3c;display:flex;flex-direction:column;align-items:center;padding:16px 12px;text-align:center}
+.slot{border:1px solid #2c2731;background:transparent;padding:8px 2px;text-align:center;font-size:11px;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:3px;word-break:keep-all}
+.slot b{font-size:11px;letter-spacing:-.03em;white-space:nowrap}
+.slot span{font-size:10px}
+button.slot.got{cursor:pointer}
+.slot.got{border-color:var(--gold);color:var(--ink)}
+.bell{transform-origin:50% 8%;animation:ring 2.6s ease-in-out infinite}
+@keyframes ring{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(9deg)}80%{transform:rotate(-7deg)}90%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" class="in" aria-live="polite"></main>
+<div id="toast" role="status"></div>
+<script>
+/* =========================================================
+   최후의 심문 — 질문 10개 / 선택지 30칸
+   ▸ 각 선택지의 '' 따옴표 안에 문장을 채워 넣으세요.
+   ▸ 오른쪽 기호(IV, IX …)는 그 선택지가 기울어지는 천사예요.
+   ▸ 화면에는 선택지 순서가 섞여서 나오고, 천사·출처는 표시되지 않아요.
+   ========================================================= */
+const TRIAL=[
+  {q:'너의 죄목은 무엇이냐?', o:[['아프로디테를 욕보인 죄.','IV'],['너를 탐한 죄.','XI'],['또 다시 사라져 버린 죄.','XIII']]},
+  {q:'봉인된 천사들을 처음 보았을 때, 네 마음은 어떠했느냐?', o:[['반짝이며 다가오는 별이라 생각했어.','IX'],['먼 미래에 다다랐을 때에도 우린 못다 한 사랑이 많기를.','X'],['내가 먼저 널 알아봐 다행이야.','XII']]},
+  {q:'너는 어떤 약속을 지키러 왔느냐?', o:[['이 별에서 못다 한 이야기를 이어가기로 했어.','IV'],['빙하기가 다시 돌아와도 늘 함께야.','XI'],['검을 가진 기사처럼 널 지키기로 했어.','XIII']]},
+  {q:'어둠 속에서 길을 잃었을 때, 너를 붙잡은 것은?', o:[['이 바람 어딘가 묻어 있는 너의 목소리가 들렸어.','IV'],['아주 멀리 있어도 느껴지던 너의 진심.','XI'],['모든 건 이어져 있으니까 두렵지 않았어.','XIII']]},
+  {q:'이 성당의 법이 틀렸다면, 너는 어찌하겠느냐?', o:[['다시 코딩할게. 조금만 더 기다려줘.','IV'],['시스템을 딛고 일어서. 우린 우릴 극복할거야.','XI'],['어떤 시련이 와도 작품으로 빚어냈어.','XIII']]},
+  {q:'끝이 다가온다면, 마지막으로 무엇을 남기겠느냐?', o:[['어쩌면 내일 다 지워진대도 이 노래는 여기 남겨질 거야.','IX'],['보고싶다는 말을 아껴 진한 향기로 대신할게.','X'],['남쪽으로 날아 해를 머금은 도시를 찾겠어.','XII']]},
+  {q:'잠든 천사들에게 단 한마디만 전할 수 있다면?', o:[['너와 나의 모든 시간, 우린 연결돼 있어. 들리니?','IX'],['오늘과 내일 그 틈 사이에 우리가 만든 세상으로 와.','X'],['그 어떤 계절 속에도 우린 오늘처럼 늘 푸를 거야.','XII']]},
+  {q:'깨어난 천사가 묻는다. "왜 여기까지 왔어?"', o:[['널 위해 움직여, 나는. 오로지.','IV'],['믿을 지 모르겠지만 네가 있어야만 내가 완성돼.','XI'],['원래 내 자리로 돌아온 거야.','XIII']]},
+  {q:'열 번째 종이 울린다. 가장 먼저 무엇을 하겠느냐?', o:[['들어봐, 이런 날 위한 축배를.','IX'],['만나면 안을래, 꽉.','X'],['이젠 밤새 노래 부르자 함께 소리 지르고 춤추자.','XII']]},
+  {q:'지금 이 순간을 무엇이라 부르겠느냐?', o:[['영원.','IX'],['사랑의 파동.','X'],['86400개의 별빛.','XII']]}
+];
+{
+const GD='#d2ad66',SK='#f2e8da',ED='#7a6a50';
+const ROBE={IV:'#6a1e2c',IX:'#2a2a36',X:'#232a4e',XI:'#2c2c36',XII:'#e2dacb',XIII:'#141218',F:'#efe7d6'};
+const HAIR={IV:'#2b2228',IX:'#1f1b22',X:'#4a3428',XI:'#2a2226',XII:'#3a2c30',XIII:'#121014',F:'#2a2430'};
+function feathers(side,fill,stroke){
+  let o='';const ox=60+side*8,oy=88;
+  [[-58,46],[-38,50],[-18,48],[2,42],[22,34]].forEach(([a,L],i)=>{
+    const W=9-i*.6;
+    o+=`<path d="M0,0 C${L*.3},${-W} ${L*.8},${-W*.6} ${L},0 C${L*.8},${W*.6} ${L*.3},${W} 0,0 Z" transform="translate(${ox},${oy}) scale(${side},1) rotate(${a})" fill="${fill}" stroke="${stroke}" stroke-width=".9"/>`});
+  [[-40,28],[-15,30],[10,24]].forEach(([a,L])=>{o+=`<path d="M0,0 C${L*.3},-8 ${L*.8},-5 ${L},0 C${L*.8},5 ${L*.3},8 0,0 Z" transform="translate(${ox},${oy+2}) scale(${side},1) rotate(${a})" fill="${fill}" stroke="${stroke}" stroke-width=".8"/>`});
+  return o;
+}
+function angel(id,st){
+  const awake=st!=='sleep',me=id==='F',robeC=ROBE[id],hairC=HAIR[id];
+  const wl=me?'#fbf6ea':'#ece4d4', ws=me?'#d8c08e':'#9a8a6a';
+  let o='';
+  if(me)o+=`<circle cx="60" cy="95" r="58" fill="url(#glw)"/>`;
+  o+=feathers(-1,wl,ws)+feathers(1,id==='XIII'?'#1e1a24':wl,id==='XIII'?'#4a4050':ws);
+  // back items
+  if(id==='X')o+=`<g fill="none" stroke="${GD}" stroke-width="1.3"><circle cx="60" cy="56" r="27"/><circle cx="60" cy="56" r="23" stroke-width=".6"/><path d="M60 29 V83 M33 56 H87 M41 37 L79 75 M79 37 L41 75" stroke-width=".8"/></g>`;
+  if(id==='IV')o+=`<path d="M44 84 Q30 120 30 150 L90 150 Q90 120 76 84 Z" fill="#8a2434" stroke="${ED}"/>`;
+  if(id==='IX'||me)o+=`<path d="M41 74 Q38 42 60 28 Q82 42 79 74 L82 96 Q60 104 38 96 Z" fill="${me?'#f4eee0':'#4a4d63'}" stroke="${me?'#cdb88c':ED}" stroke-width="1.1"/>`;
+  if(id==='XIII')o+=`<path d="M41 68 Q39 38 60 37 Q81 38 79 68 L88 112 Q60 102 32 112 Z" fill="#0c0a0e" stroke="#3a3440" stroke-width="1"/>`;
+  // robe (boxy, boyish) + stole
+  o+=`<path d="M45 82 Q60 77 75 82 L84 148 Q60 154 36 148 Z" fill="${robeC}" stroke="${me?'#cdb88c':ED}" stroke-width="1.1"/>`;
+  o+=`<path d="M53 81 L50 136 L56 137 L58 80 Z M67 81 L70 136 L64 137 L62 80 Z" fill="${GD}" opacity=".95"/><path d="M38 143 Q60 150 82 143" stroke="${GD}" stroke-width="1" fill="none"/>`;
+  if(id==='XI')o+=`<path d="M47 84 Q60 80 73 84 L75 110 Q60 116 45 110 Z" fill="#a9b0ba" stroke="#5f6670"/><path d="M60 84 V114" stroke="#5f6670"/>`;
+  if(id==='XII')o+=`<path d="M56 82 L60 92 L64 82" stroke="#9a8f7c" fill="none"/>`;
+  // sleeves & hands
+  o+=`<path d="M47 86 Q40 98 40 108 M73 86 Q80 98 80 108" stroke="${robeC}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M47 86 Q40 98 40 108 M73 86 Q80 98 80 108" stroke="${me?'#cdb88c':ED}" stroke-width=".6" fill="none"/><circle cx="40" cy="112" r="4.2" fill="${SK}"/><circle cx="80" cy="112" r="4.2" fill="${SK}"/>`;
+  // head
+  o+=`<rect x="56" y="70" width="8" height="10" fill="${SK}"/><ellipse cx="60" cy="59" rx="16.5" ry="16" fill="${SK}"/>`;
+  // short boyish hair with spiky fringe
+  if(id!=='IX'&&!me&&id!=='XIII')o+=`<path d="M43 61 Q41 40 60 39 Q79 40 77 61 L75 54 L71 58.5 L67 51 L62.5 57 L58 50.5 L53.5 57 L49 51 L46 57.5 Z" fill="${hairC}"/><path d="M44 58 Q43 64 45 67 M76 58 Q77 64 75 67" stroke="${hairC}" stroke-width="2.6" fill="none"/>`;
+  if(id==='IX')o+=`<path d="M45 57 L48 50 L53 55 L58 48 L63 55 L68 49 L72 55 L75 56 Q72 44 60 44 Q48 44 45 57 Z" fill="${hairC}"/>`;
+  if(id==='XIII')o+=`<path d="M45 58 L49 50 L54 55 L59 48 L64 55 L69 50 L75 58 Q73 44 60 44 Q47 44 45 58 Z" fill="${hairC}"/>`;
+  if(me)o+=`<path d="M46 56 Q50 46 60 46 Q70 46 74 56 Q66 51 60 53 Q54 51 46 56 Z" fill="${hairC}"/>`;
+  // face
+  const eyes='';
+  o+=eyes+`<ellipse cx="49.5" cy="67" rx="3" ry="1.6" fill="#e6a9a4" opacity=".45"/><ellipse cx="70.5" cy="67" rx="3" ry="1.6" fill="#e6a9a4" opacity=".45"/>`;
+  /* face features removed: faceless dolls */
+  if(id==='IX')o+=`<path d="M45 76 Q43 48 60 45 Q77 48 75 76" stroke="#5e6280" stroke-width="4" fill="none"/>`;
+  if(me)o+=`<path d="M45 76 Q43 48 60 45 Q77 48 75 76" stroke="#e0d2b0" stroke-width="4" fill="none"/>`;
+  if(id==='XI')o+=`<rect x="43.5" y="58.5" width="33" height="7" rx="2" fill="#b3404f"/><path d="M76 61 l9 6 M76 63.5 l6 9" stroke="#b3404f" stroke-width="1.6" stroke-linecap="round"/>`;
+  if(id==='XIII')o+=`<path d="M44 66 Q44 44 60 44 Q76 44 76 66" stroke="#2a2430" stroke-width="2.5" fill="none" opacity=".8"/>`;
+  // halo
+  const hy=id==='IV'?27:id==='IX'||me?31:36;
+  if(me)o+=`<ellipse cx="60" cy="${hy}" rx="15" ry="4" fill="none" stroke="#f3d48e" stroke-width="2.2"/>`;
+  else if(id!=='X')o+=awake?`<ellipse cx="60" cy="${hy}" rx="15" ry="4" fill="none" stroke="${GD}" stroke-width="2.2"/>`:`<path d="M45 ${hy} A15 4 0 0 1 56 ${hy-3.8} M64 ${hy-3.8} A15 4 0 0 1 75 ${hy} M72 ${hy+3} A15 4 0 0 1 50 ${hy+3.4}" fill="none" stroke="${ED}" stroke-width="1.8"/>`;
+  // props
+  if(id==='IV')o+=`<path d="M47 47 L48 35 L54 42 L60 31 L66 42 L72 35 L73 47 Z" fill="${GD}" stroke="#9a7a3a" stroke-width=".6"/><circle cx="60" cy="40" r="1.6" fill="#b3404f"/><path d="M80 110 V70" stroke="${GD}" stroke-width="2.4"/><circle cx="80" cy="66" r="4.6" fill="${GD}"/>`;
+  if(id==='IX')o+=`<circle cx="40" cy="128" r="15" fill="#f3d48e" fill-opacity=".18"/><path d="M40 112 V118" stroke="${GD}" stroke-width="1.2"/><rect x="34" y="118" width="12" height="17" rx="1.5" fill="#1a1610" stroke="${GD}" stroke-width="1.2"/><path d="M40 122 C37.5 125 37.5 129 40 131 C42.5 129 42.5 125 40 122 Z" fill="#f3d48e"/>`;
+  if(id==='X')o+=`<path d="M42 104 L60 109 L78 104 L78 121 L60 126 L42 121 Z" fill="#f4ecdc" stroke="${ED}" stroke-width="1"/><path d="M60 109 V126 M46 110 L56 112.5 M46 114 L56 116.5 M64 112.5 L74 110 M64 116.5 L74 114" stroke="#8a8174" stroke-width=".8"/>`;
+  if(id==='XI')o+=`<path d="M40 110 V60" stroke="#d6dce3" stroke-width="2.2"/><path d="M34 103 H46" stroke="${GD}" stroke-width="2.2"/><g stroke="${GD}" stroke-width="1.2" fill="none"><path d="M80 110 V90 M68 90 H92 M68 90 L64 100 M68 90 L72 100 M92 90 L88 100 M92 90 L96 100 M63 100 Q68 105 73 100 M87 100 Q92 105 97 100"/></g>`;
+  if(id==='XII')o+=`<path d="M75.5 92 Q79.5 100 80 109" stroke="#8a7f6c" stroke-width="11.6" fill="none"/><path d="M75.5 92 Q79.5 100 80 109" stroke="#fbf8f2" stroke-width="10" fill="none" stroke-linecap="butt"/><g stroke="#a89c88" stroke-width=".8" fill="none"><path d="M71.5 93.5 L80.5 90.5"/><path d="M73 97.5 L82.5 95.5"/><path d="M74.2 101.5 L84 100"/><path d="M75 105.5 L84.8 104.8"/><path d="M75.2 109 L84.8 109"/></g><path d="M84.5 106 q4 3 3 8 q-2.6 -2.4 -3 -6 Z" fill="#f4efe6" stroke="#b9b0a2" stroke-width=".5"/>`;
+  if(id==='XIII')o+=`<path d="M60 112 V138" stroke="#5c6b52" stroke-width="1.5"/><circle cx="60" cy="108" r="6.5" fill="#f4ecdc"/><path d="M60 104 q-3 3 0 5 q3 -2 1 -4 M56 108 q4 3 8 0" stroke="#9a8f7c" stroke-width=".8" fill="none"/>`;
+  if(me)o+=`<circle cx="60" cy="110" r="13" fill="#f3d48e" fill-opacity=".35"/><path d="M60 95 C53 103 53 112 60 117 C67 112 67 103 60 95 Z" fill="#f3d48e"/><path d="M60 104 C57.5 108 57.5 111 60 114 C62.5 111 62.5 108 60 104 Z" fill="#fff6dc"/>`;
+  if(id==='XII')return `<path d="M28 2 H92" stroke="${ED}" stroke-width="2"/><path d="M57 2 L57 20 M63 2 L63 20" stroke="${GD}" stroke-width="1.3" stroke-dasharray="2.5 1.5"/><g transform="rotate(180 60 87)">${o}</g>`;
+  return o;
+}
+const DEFS='<defs><radialGradient id="glw"><stop offset="0" stop-color="#f3d48e" stop-opacity=".35"/><stop offset="1" stop-color="#f3d48e" stop-opacity="0"/></radialGradient></defs>';
+
+
+const $=s=>document.querySelector(s);
+const app=$('#app'),toastEl=$('#toast');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ORDER=['IX','X','XI','XII','XIII','IV'];
+const C={
+  IV:{name:'황제',mem:'승준',kw:'ROYALTY',ser:'SJ-777-77'},
+  IX:{name:'은둔자',mem:'민균',kw:'OBSERVER',ser:'ST-010-16'},
+  X:{name:'수레바퀴',mem:'와이엇',kw:'MEMORY',ser:'DE-083-17'},
+  XI:{name:'정의',mem:'이션',kw:'RECORD',ser:'EH-109-94'},
+  XII:{name:'매달린 자',mem:'유토',kw:'LAB',ser:'YO-425-83'},
+  XIII:{name:'죽음',mem:'효진',kw:'MORTAL',ser:'HJ-422-94'}
+};
+const STAGE={IX:'은둔자의 종탑',X:'끝나지 않는 회랑',XI:'위조된 심판록',XII:'거꾸로 매달린 문',XIII:'가면 성가대',IV:'최후의 심문'};
+const SAYS={
+  IX:'…불씨? 십 년 만에 보는 빛이야. 난 여기서 지켜보기만 했어. 종탑에 흩어진 내 깃털 세 개를 찾아 줘.',
+  X:'이 회랑은 몇 번이고 처음으로 돌아와. 무언가 달라졌다면 되돌아가. 여섯 번만 버티면 바퀴가 멈춰.',
+  XI:'우리 죄목이 적힌 심판록이 위조됐어. 원본과 다른 곳 다섯 군데를 찾아 줘. 기록은 하나도 틀려선 안 돼.',
+  XII:'거꾸로 매달려야만 보이는 게 있어. 세상을 뒤집어 봐. 그럼 문의 글씨가 읽힐 거야.',
+  XIII:'가면 쓴 성가대 속에 내가 있어. 우리 중 숨 쉬는 건 나 하나뿐이야. …찾을 수 있겠어?',
+  IV:'이 성당의 법은 내가 썼다. 불씨를 든 천사여, 너의 마음을 내 앞에서 증명하라.'
+};
+const CLUE={
+  IX:'깃털 사이에 끼워진 쪽지 — "바퀴가 도는 회랑에서 그를 찾아라."',
+  X:'회랑 끝 바닥에서 찢어진 심판록 한 장을 주웠다. 무언가 고쳐 쓴 흔적이 있다.',
+  XI:'진짜 기록의 마지막 줄 — "매달린 자는 뒤집힌 문 너머에 있다."',
+  XII:'문 너머에서 성가가 들려온다. 가면 쓴 성가대가 노래하고 있다.',
+  XIII:'숨 쉬던 그가 손을 내민다. "황제가 왕좌에서 너를 기다려."'
+};
+const END={
+  IV:{t:'왕좌의 곁',d:'새 세계를 함께 세우는 자',q:'네가 지켜 준 이 세계,\n이제 함께 다스리자.'},
+  IX:{t:'등불의 동행',d:'같은 높이에서 함께 지켜보는 자',q:'십 년 동안\n네 불빛만 보고 있었어.'},
+  X:{t:'돌아오는 기억',d:'몇 번을 돌아도 다시 찾아오는 자',q:'몇 번을 돌아도,\n결국 너에게 돌아와.'},
+  XI:{t:'지워지지 않는 기록',d:'이름이 영원히 남는 자',q:'네 이름은 내가\n영원히 기록해 둘게.'},
+  XII:{t:'뒤집힌 세계',d:'같은 세상을 다른 눈으로 보는 자',q:'거꾸로 봐도, 바로 봐도\n너였어.'},
+  XIII:{t:'다음 장',d:'끝을 함께 넘어가는 자',q:'끝이 와도 괜찮아.\n다음 장에도 네가 있으니까.'},
+  XXI:{t:'열 번째 종',d:'여섯 천사를 모두 잇는 자',q:'여섯 천사가 모두 깨어났다.\n열 번째 종이 울린다.'}
+};
+const ENDNO={IV:1,IX:2,X:3,XI:4,XII:5,XIII:6,XXI:7};
+const fresh=()=>({name:'',done:{},perf:{},err:{},endings:[]});
+let S=fresh();
+try{const v=JSON.parse(localStorage.getItem('onf-tenth-bell')||'null');if(v&&v.done)S=Object.assign(fresh(),v)}catch(e){}
+const save=()=>{try{localStorage.setItem('onf-tenth-bell',JSON.stringify(S))}catch(e){}};
+let cleanup=null,tt=null;
+function toast(t){toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2600)}
+function go(fn,...a){if(cleanup){cleanup();cleanup=null}app.classList.remove('in');void app.offsetWidth;fn(...a);app.classList.add('in');window.scrollTo(0,0)}
+const unlocked=id=>{const i=ORDER.indexOf(id);return i===0||!!S.done[ORDER[i-1]]};
+const shake=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
+const spr=(id,st,w=64,lock)=>`<svg width="${w}" height="${Math.round(w*4/3)}" viewBox="0 0 120 160" aria-hidden="true"${lock?' style="opacity:.28;filter:grayscale(1) brightness(.6)"':''}>${DEFS}${angel(id,st)}</svg>`;
+const nm=()=>esc(S.name||'퓨즈');
+const backBtn='<button class="ib" data-a="map" aria-label="회랑으로 돌아가기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>';
+const hud=id=>`<div class="top"><div style="display:flex;gap:10px;align-items:center"><div class="por">${spr(id,'sleep',44)}</div><div><div class="eyebrow">${id} · ${C[id].kw}</div><h2>${STAGE[id]}</h2></div></div>${backBtn}</div>`;
+const BELL=(w=70)=>`<svg width="${w}" height="${w}" viewBox="0 0 80 80" aria-hidden="true"><g class="bell" fill="none" stroke="#d2ad66" stroke-width="1.6"><path d="M40 6 V12"/><path d="M22 54 Q22 18 40 14 Q58 18 58 54 L64 60 H16 Z" fill="#d2ad66" fill-opacity=".12"/><circle cx="40" cy="65" r="4" fill="#d2ad66"/></g></svg>`;
+
+/* ---------- title ---------- */
+function title(){
+  const any=Object.keys(S.done).length>0;
+  app.innerHTML=`
+  <div class="center lat dim" style="font-size:11px">ONF · 10TH ANNIVERSARY</div>
+  <div style="display:flex;justify-content:center;margin-top:22px" id="tbell">${BELL(96)}</div>
+  <h1 style="margin-top:14px">열 번째 종이<br>울리지 않는 성당</h1>
+  <div class="center lat gold" style="font-size:11px;margin-top:10px">THE CATHEDRAL OF THE TENTH BELL</div>
+  <div style="display:flex;justify-content:center;flex-wrap:wrap;margin-top:20px">${['IV','IX','X','XI','XII','XIII'].map(k=>spr(k,S.done[k]?'awake':'sleep',56)).join('')}</div>
+  <p class="center mute" style="margin-top:10px;font-size:15px">종은 십 년 동안 아홉 번만 울렸다.<br>여섯 천사는 아직 악몽 속에 있다.</p>
+  <div class="col mt-auto" style="padding-top:26px">
+    <button class="btn" data-a="${S.name?'map':'prologue'}">${any?'이어서 들어가기':'성당으로 들어가기'}</button>
+    ${S.endings.length?'<button class="btn ghost" data-a="book">엔딩 도감 ('+S.endings.length+' / 7)</button>':''}
+    ${S.name?'<button class="btn ghost" data-a="reset">처음부터 다시</button>':''}
+    <button class="btn ghost" data-a="edit" style="min-height:44px;font-size:13px;border-style:dashed">최후의 심문 · 선택지 편집</button>
+  </div>`;
+  bellUnlock();
+}
+
+function bellUnlock(){const b=$('#tbell');if(!b)return;let n=0,t=null;
+  b.addEventListener('click',()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,1500);
+    if(n>=5){n=0;S.endings=['IV','IX','X','XI','XII','XIII','XXI'];save();toast('테스트: 모든 엔딩을 열었다');go(book)}})}
+function prologue(){
+  app.innerHTML=`<div class="eyebrow center" style="margin-top:10px">PROLOGUE</div>
+  <div style="display:flex;justify-content:center;margin-top:10px">${spr('F','awake',130)}</div>
+  <div class="col" style="gap:12px;margin-top:6px;font-size:15px;color:var(--mute);text-align:center">
+    <p>시간을 거스른 죄로, 여섯 천사가 악몽에 봉인되었다.</p>
+    <p>성당의 종은 십 년 동안 아홉 번만 울렸다.<br>열 번째 종이 울리면 봉인이 풀린다.</p>
+    <p style="color:var(--ink)">시간을 되돌리지 않고 십 년을 기다린 단 하나의 천사.<br>꺼지지 않는 불씨를 든 <span class="gold">일곱 번째 천사</span> — 당신이다.</p>
+  </div>
+  <label for="nm" class="center dim" style="font-size:13px;margin-top:22px">당신의 이름</label>
+  <input id="nm" class="name" maxlength="10" placeholder="퓨즈" value="${esc(S.name)}" style="margin-top:6px">
+  <div class="col mt-auto" style="padding-top:18px"><button class="btn" id="startb">불씨를 들고 나선다</button></div>`;
+  $('#startb').onclick=()=>{S.name=$('#nm').value.trim().slice(0,10)||'퓨즈';save();go(map)};
+}
+
+/* ---------- map ---------- */
+function cardHTML(id){
+  const st=S.done[id]?'done':unlocked(id)?'open':'lock';
+  const sub=st==='done'?'AWAKE':st==='open'?'ENTER':'SEALED';
+  return `<button class="card ${st}" data-a="intro" data-id="${id}" ${st==='lock'?'disabled':''} aria-label="${id} ${C[id].name}"><div class="no">${id}</div>${spr(id,st==='done'?'awake':'sleep',74,st==='lock')}<div><div class="nm">${C[id].name}</div><div class="kw">${sub}</div></div></button>`;
+}
+function map(){
+  const n=ORDER.filter(k=>S.done[k]).length;
+  app.innerHTML=`
+  <div class="top"><button class="ib" data-a="title" aria-label="타이틀로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="lat mute" style="font-size:12px">THE NAVE</div><div class="gold" style="font-size:13px;width:44px;text-align:right">${n}/6</div></div>
+  <h2 class="center" style="margin-top:10px;font-size:24px">성당 회랑</h2>
+  <p class="center mute" style="font-size:14px">단서를 따라 봉인된 천사를 찾아라</p>
+  <div style="width:122px;margin:14px auto 0">${cardHTML('IV').replace('class="card','style="width:100%" class="card')}</div>
+  <p class="center dim" style="font-size:12px;margin:8px 0 14px">${S.done.XIII?'왕좌로 가는 길이 열렸다':'다섯 천사를 깨우면 왕좌가 열린다'}</p>
+  <div class="grid3">${['IX','X','XI','XII','XIII'].map(cardHTML).join('')}
+    <div class="card" style="border-style:dashed;border-color:#5a4e3c;justify-content:center;gap:2px">${spr('F','awake',66)}<div class="nm" style="color:var(--ink)">${nm()}</div><div class="kw gold">깃털 ${n}</div></div>
+  </div>
+  <div class="center dim mt-auto" style="font-size:12px;padding-top:18px">ONF · 10TH ANNIVERSARY</div>`;
+}
+
+/* ---------- intro / clear ---------- */
+function intro(id){
+  app.innerHTML=`<div class="top"><div class="eyebrow">${id} · ${C[id].kw}</div>${backBtn}</div>
+  <div class="big" style="margin-top:20px"><div><div class="lat gold" style="font-size:22px">${id}</div>${spr(id,S.done[id]?'awake':'sleep',150)}<div><div style="font-size:17px;font-weight:600">${C[id].name}</div><div class="lat dim" style="font-size:10px;margin-top:4px">${C[id].mem} · ${C[id].ser}</div></div></div></div>
+  <div class="say" style="margin-top:20px"><div class="por">${spr(id,'sleep',44)}</div><div><div class="who">${C[id].kw} · ${C[id].name}</div><p>"${SAYS[id]}"</p></div></div>
+  <div class="col mt-auto" style="padding-top:20px"><button class="btn" data-a="play" data-id="${id}">들어간다</button></div>`;
+}
+function clear(id,perf,err){
+  S.done[id]=true;S.perf[id]=Math.max(0,Math.min(1,perf));S.err[id]=err;save();
+  const n=ORDER.filter(k=>S.done[k]).length;
+  app.innerHTML=`<div class="center eyebrow" style="margin-top:14px">${id} · AWAKENED</div>
+  <h2 class="center" style="font-size:24px;margin-top:6px">${C[id].name}의 천사가 깨어났다</h2>
+  <div class="big" style="margin-top:20px"><div><div class="lat gold" style="font-size:22px">${id}</div>${spr(id,'awake',150)}<div><div style="font-size:17px;font-weight:600">${C[id].name}</div><div class="lat dim" style="font-size:10px;margin-top:4px">${C[id].ser}</div></div></div></div>
+  <p class="center gold" style="margin-top:16px;font-size:14px">깃털 하나를 받았다 · 깨어난 천사 ${n} / 6</p>
+  <div class="clue" style="margin-top:12px">${CLUE[id]}</div>
+  <div class="col mt-auto" style="padding-top:18px"><button class="btn" data-a="map">다음 단서를 따라간다</button></div>`;
+}
+
+/* ---------- IX hermit ---------- */
+const FEATHER='<svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true"><path d="M13 32 C11 22 4 16 6 6 C10 2 18 2 20 8 C22 16 16 22 13 32 Z M13 32 V8" fill="none" stroke="#f3d48e" stroke-width="1.5"/></svg>';
+function tower(){
+  return `<svg class="scene" viewBox="0 0 360 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="none" stroke="#8c7a5e" stroke-width="1.4">
+    <path d="M30 470 V230 Q30 110 100 50 Q170 110 170 230 V470"/><path d="M190 470 V230 Q190 110 260 50 Q330 110 330 230 V470"/>
+    <circle cx="100" cy="170" r="34"/><path d="M100 136 V204 M66 170 H134 M76 146 L124 194 M124 146 L76 194"/>
+    <circle cx="260" cy="170" r="34"/><path d="M260 136 V204 M226 170 H294 M236 146 L284 194 M284 146 L236 194"/>
+    <path d="M0 420 H360 M0 450 H360 M50 420 V392 M70 420 V384 M90 420 V396 M270 420 V396 M290 420 V382 M310 420 V394"/>
+  </g>
+  <g fill="#8c7a5e" font-family="Noto Serif KR,serif" font-size="11" text-anchor="middle"><text x="260" y="250">종은 아홉 번 울렸다</text><text x="100" y="250">보는 자는 개입하지 않는다</text></g>
+  <g fill="none" stroke="#cbb68c" stroke-width="1.4"><path d="M244 300 Q244 276 260 272 Q276 276 276 300 L280 306 H240 Z"/><circle cx="260" cy="312" r="3"/></g>
+  <svg x="152" y="0" width="56" height="75" viewBox="0 0 120 160">${angel('IX','sleep')}</svg>
+  </svg>`;
+}
+function hermit(){
+  const F=[{x:20,y:30,m:'종은 아홉 번만 울렸다'},{x:82,y:66,m:'누군가 시간을 거꾸로 돌렸다'},{x:40,y:86,m:'바퀴가 도는 회랑에 그가 있다'}];
+  const got=[0,0,0],seen=[0,0,0];let oil=100,lx=50,ly=72,drag=false,over=false;
+  app.innerHTML=`${hud('IX')}
+  <div class="meter"><span>등불 기름</span><div class="bar"><i id="oil" style="width:100%"></i></div></div>
+  <div class="stage" id="st">${tower()}
+    ${F.map((f,i)=>`<button class="feather" data-i="${i}" style="left:${f.x}%;top:${f.y}%" aria-label="반짝이는 것">${FEATHER}</button>`).join('')}
+    <div class="dark" id="dk"></div>
+    <div class="lamp" id="lp"><svg width="30" height="48" viewBox="0 0 36 60" fill="none" stroke="#d2ad66" stroke-width="1.8" aria-hidden="true"><path d="M18 2 V10 M8 10 H28 L25 16 H11 Z M10 16 H26 V48 H10 Z M6 48 H30"/><path d="M18 24 C14 30 14 36 18 40 C22 36 22 30 18 24 Z" fill="#f3d48e"/></svg></div>
+  </div>
+  <div class="inv">${F.map((_,i)=>`<div id="g${i}">깃털 ${i+1}</div>`).join('')}</div>
+  <p class="tip" id="tip">화면을 끌어 등불을 옮기세요.<br>빛 속에서 반짝이는 것을 누르세요.</p>`;
+  const st=$('#st'),dk=$('#dk'),lp=$('#lp'),tip=$('#tip'),oilEl=$('#oil');
+  const paint=()=>{dk.style.setProperty('--x',lx+'%');dk.style.setProperty('--y',ly+'%');lp.style.left=lx+'%';lp.style.top=ly+'%'};
+  const place=e=>{const r=st.getBoundingClientRect();lx=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));ly=Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));paint()};
+  paint();
+  st.addEventListener('pointerdown',e=>{if(over)return;drag=true;place(e)});
+  st.addEventListener('pointermove',e=>{if(!over&&(drag||e.pointerType==='mouse'))place(e)});
+  const up=()=>{drag=false};window.addEventListener('pointerup',up);
+  st.addEventListener('click',e=>{
+    const b=e.target.closest('.feather');if(!b||over)return;const i=+b.dataset.i;
+    if(seen[i]<350){tip.textContent='아직 빛이 충분히 닿지 않았다. 등불을 가까이 대고 기다려라.';return}
+    got[i]=1;b.classList.add('got');$('#g'+i).classList.add('on');toast('악몽 조각 — '+F[i].m);
+    if(got.every(Boolean)){over=true;tip.textContent='깃털 세 개가 모두 모였다…';setTimeout(()=>go(clear,'IX',oil/100+.2,0),1500)}
+    else tip.textContent=`남은 깃털 ${got.filter(g=>!g).length}개`;
+  });
+  const timer=setInterval(()=>{
+    if(over)return;const r=st.getBoundingClientRect();
+    F.forEach((f,i)=>{if(got[i])return;const d=Math.hypot((f.x-lx)/100*r.width,(f.y-ly)/100*r.height);
+      seen[i]=d<70?seen[i]+100:0;st.querySelector(`[data-i="${i}"]`).classList.toggle('lit',seen[i]>=350)});
+    oil=Math.max(0,oil-0.22);oilEl.style.width=oil+'%';
+    if(oil<=0){over=true;const v=document.createElement('div');v.className='veil';
+      v.innerHTML='<div class="eyebrow">THE LAMP IS OUT</div><h2>등불이 꺼졌다</h2><p class="mute">어둠 속에서 무언가가 당신을 내려다본다.</p><button class="btn" data-a="play" data-id="IX">다시 불을 붙인다</button>';app.appendChild(v)}
+  },100);
+  cleanup=()=>{clearInterval(timer);window.removeEventListener('pointerup',up)};
+}
+
+/* ---------- X loop ---------- */
+function corridor(a){
+  const red='#b3404f';
+  return `<svg viewBox="0 0 360 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="none" stroke="#6e6252" stroke-width="1.3">
+    <path d="M0 0 L143 180 M360 0 L217 180 M0 440 L143 275 M360 440 L217 275"/><path d="M143 180 H217 V275 H143 Z"/>
+    <path d="M155 275 V224 Q155 198 180 186 Q205 198 205 224 V275"/>
+    <path d="M0 80 L143 205 M360 80 L217 205" stroke-dasharray="3 6"/>
+    <path d="M70 88 V360 M112 140 V312 M290 88 V360 M248 140 V312 M70 360 L112 312 M290 360 L248 312"/>
+  </g>
+  <g fill="none" stroke="#cbb68c" stroke-width="1.2" ${a==='bell'?'transform="rotate(180 180 214)"':''}><path d="M171 222 Q171 206 180 204 Q189 206 189 222 L192 225 H168 Z"/><circle cx="180" cy="228" r="1.6" fill="#cbb68c"/></g>
+  <g fill="none" stroke="#9fb4c7" stroke-width="1.2"><path d="M14 150 L14 300 L50 270 L50 166 Q32 128 14 150 Z"/><circle cx="32" cy="190" r="7"/><path d="M32 197 V236 M24 200 Q14 206 18 220 M40 200 Q50 206 46 220"/><path d="M26 182 A8 3 0 0 1 38 182"/></g>
+  ${a==='eyes'?`<g fill="${red}"><circle cx="29" cy="190" r="1.7"/><circle cx="35" cy="190" r="1.7"/></g>`:''}
+  ${a==='frost'?`<g stroke="#eef3f7" stroke-width="1" fill="none" opacity=".9"><path d="M16 160 L24 168 L18 176 L28 184 L20 196 L30 206 L22 220 L34 230 L24 246 L36 258 L26 274 M44 170 L38 182 L46 194 L40 210 L48 226 L42 244 L48 262"/><path d="M14 150 L50 166 M14 300 L50 270" stroke-width="2.4"/></g>`:''}
+  <g fill="none" stroke="#6e6252" stroke-width="1.2"><path d="M298 268 V178 Q310 158 322 178 V268"/></g>
+  <g>${a==='statue'
+    ?`<circle cx="310" cy="190" r="6" fill="#4a4450" stroke="#8a8174"/><circle cx="308" cy="189" r="1.2" fill="${red}"/><circle cx="312.5" cy="189" r="1.2" fill="${red}"/>`
+    :`<circle cx="310" cy="198" r="6" fill="#4a4450" stroke="#8a8174"/>`}
+    <path d="M302 206 L318 206 L321 262 L299 262 Z" fill="#3a3440" stroke="#8a8174" stroke-width=".8"/><path d="M310 214 L306 226 H314 Z" fill="#8a8174"/></g>
+  <g><path d="M226 330 Q244 352 262 330 Z" fill="#3a3440" stroke="#8a8174"/><ellipse cx="244" cy="331" rx="17" ry="3" fill="${a==='font'?red:'#9fb4c7'}" opacity=".85"/><path d="M244 346 V372 M234 372 H254" stroke="#8a8174"/></g>
+  <g stroke="#6e6252" stroke-width="1.2"><path d="M118 352 V334 M150 340 V326"/></g>
+  <g fill="#f3d48e"><path d="${a==='candle'?'M118 336 C115 332 116 326 118 326 C120 326 121 332 118 336 Z':'M118 326 C115 330 116 334 118 334 C120 334 121 330 118 326 Z'}" ${a==='candle'?`fill="${red}"`:''}/><path d="M150 318 C147 322 148 326 150 326 C152 326 153 322 150 318 Z"/></g>
+  ${a==='sand'?`<g fill="#8a7656" opacity=".75"><path d="M0 440 Q40 396 90 420 Q120 400 160 428 L160 440 Z"/><path d="M200 440 Q240 404 300 424 Q330 408 360 420 V440 Z"/><path d="M150 290 Q180 280 210 290 L214 296 H146 Z"/></g>`:''}
+  ${a==='figure'?`<g><path d="M171 275 V238 Q171 226 180 226 Q189 226 189 238 V275 Z" fill="#050406"/><ellipse cx="180" cy="230" rx="6" ry="7.5" fill="#ece4d4"/><circle cx="178" cy="229" r="1" fill="#050406"/><circle cx="182" cy="229" r="1" fill="#050406"/></g>`:''}
+  <g font-family="Cinzel,serif" font-size="11" fill="#8a8174" text-anchor="middle"><text x="91" y="230">IX</text><text x="269" y="230">${a==='door'?'XIII':'X'}</text><text x="180" y="196">XI</text></g></svg>`;
+}
+function loop(){
+  const A=['eyes','frost','statue','font','candle','door','sand','figure','bell'];
+  const GOAL=6;let n=0,anom=null,last=null,busy=false,fails=0;
+  app.innerHTML=`<div class="top"><div style="display:flex;gap:10px;align-items:center"><div class="por">${spr('X','sleep',44)}</div><div><div class="eyebrow">X · MEMORY</div><h2>${STAGE.X}</h2></div></div>
+    <div style="display:flex;align-items:center;gap:10px"><div class="lat" style="font-size:20px" id="cnt">0</div>${backBtn}</div></div>
+  <div class="ticks" id="tk">${'<i></i>'.repeat(GOAL)}</div>
+  <div class="cor" id="cor">${corridor(null)}</div>
+  <p class="tip" id="tip">첫 회랑이다. 창, 석상, 성수반, 촛불… 이 모습을 잘 기억해 두어라.</p>
+  <div class="row2 mt-auto" style="padding-top:6px"><button class="btn red" id="bk">↺ 되돌아간다</button><button class="btn" id="fw">앞으로 →</button></div>`;
+  const cor=$('#cor'),tip=$('#tip');
+  const upd=()=>{$('#cnt').textContent=n+' / '+GOAL;[...$('#tk').children].forEach((t,i)=>t.classList.toggle('on',i<n))};upd();
+  const pick=()=>{if(Math.random()<.5)return null;let x;do{x=A[Math.floor(Math.random()*A.length)]}while(x===last);last=x;return x};
+  const step=isBack=>{
+    if(busy)return;busy=true;const ok=isBack?!!anom:!anom;
+    if(ok){n++;tip.textContent=n>=GOAL?'바퀴가 멈춘다…':isBack?'되돌아갔다. 무언가 달라져 있었다.':'아무 일도 없었다. 아직은.'}
+    else{const was=anom;n=0;fails++;app.classList.remove('flash');void app.offsetWidth;app.classList.add('flash');
+      tip.textContent=was?'놓쳤다. 무언가 달라져 있었는데… 바퀴가 처음으로 돌아간다.':'아무것도 없었는데 돌아섰다. 바퀴가 처음으로 돌아간다.'}
+    upd();cor.className='cor '+(isBack?'back':'go');
+    setTimeout(()=>{if(n>=GOAL){go(clear,'X',1-fails*.15,fails);return}anom=pick();cor.innerHTML=corridor(anom);busy=false},280);
+    setTimeout(()=>{if(cor.isConnected)cor.className='cor'},600);
+  };
+  $('#bk').onclick=()=>step(true);$('#fw').onclick=()=>step(false);
+}
+
+/* ---------- XI judgment ---------- */
+const D=[{x:280,y:170,w:36,h:36},{x:14,y:46,w:64,h:94},{x:84,y:65,w:150,h:18},{x:84,y:91,w:150,h:18},{x:246,y:134,w:48,h:48}];
+function page(f,found){
+  const star=(x,y)=>`<path d="M${x} ${y-5} L${x+1.5} ${y-1.5} L${x+5} ${y} L${x+1.5} ${y+1.5} L${x} ${y+5} L${x-1.5} ${y+1.5} L${x-5} ${y} L${x-1.5} ${y-1.5} Z" fill="#d2ad66"/>`;
+  return `<svg class="page${f?' forged':''}" viewBox="0 0 320 210" role="img" aria-label="${f?'위조본':'원본'} 심판록">
+  <rect x="8" y="8" width="304" height="194" fill="none" stroke="#8c7a5e"/><rect x="13" y="13" width="294" height="184" fill="none" stroke="#5a4e3c" stroke-dasharray="2 3"/>
+  ${star(20,20)}${star(300,20)}${star(20,190)}${f?'':star(300,190)}
+  <text x="160" y="34" text-anchor="middle" font-family="Noto Serif KR,serif" font-size="13" font-weight="900" fill="#ece4d4">천상 심판록 · 제XI장</text>
+  <path d="M60 42 H260" stroke="#5a4e3c"/>
+  <g transform="translate(18 50)"><rect width="56" height="86" fill="#0e0c10" stroke="#5a4e3c"/>
+    <svg x="0" y="4" width="56" height="75" viewBox="0 0 120 160">${f?angel('XI','sleep').replace(/<path d="M0,0[^>]*scale\(-1,1\)[^>]*\/>/g,''):angel('XI','sleep')}</svg></g>
+  <g font-family="Noto Serif KR,serif" font-size="11" fill="#cbb68c">
+    <text x="90" y="64">피고: 정의의 천사</text>
+    <text x="90" y="78">죄목: 시간을 ${f?'훔쳤다':'거슬렀다'}</text>
+    <text x="90" y="104">성흔: EH-${f?'108':'109'}-94</text>
+    <text x="90" y="118">증인: 일곱 번째 천사</text>
+    <text x="90" y="144" fill="#8a8174" font-size="10">판결: 악몽에 봉인한다</text>
+  </g>
+  <circle cx="270" cy="158" r="17" fill="${f?'#b3404f':'#d2ad66'}" fill-opacity=".85"/><text x="270" y="162" text-anchor="middle" font-family="Cinzel,serif" font-size="10" fill="#120f0c">XI</text>
+  ${found.map((v,i)=>v?`<rect x="${D[i].x}" y="${D[i].y}" width="${D[i].w}" height="${D[i].h}" rx="6" fill="none" stroke="#e08a95" stroke-width="2" pointer-events="none"/>`:'').join('')}
+  </svg>`;
+}
+function judgment(){
+  const found=[0,0,0,0,0];let err=0,done=false;
+  const draw=()=>{$('#orig').innerHTML=page(false,found);$('#forg').innerHTML=page(true,found);$('#fc').textContent=found.filter(Boolean).length+' / 5'};
+  app.innerHTML=`${hud('XI')}
+  <p class="mute" style="font-size:14px;margin-top:10px">아래 위조본에서 원본과 다른 곳을 눌러라.</p>
+  <div class="plabel"><span>원본</span></div><div id="orig"></div>
+  <div class="plabel"><span class="gold">위조본</span><span>찾은 곳 <b id="fc" class="gold">0 / 5</b></span></div><div id="forg"></div>
+  <p class="tip" id="tip"></p>`;
+  draw();
+  const forg=$('#forg');
+  forg.addEventListener('pointerup',e=>{
+    if(done)return;const svg=forg.querySelector('svg');if(!svg)return;
+    const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+    const p=pt.matrixTransform(svg.getScreenCTM().inverse()),pad=8;
+    const i=D.findIndex(d=>p.x>=d.x-pad&&p.x<=d.x+d.w+pad&&p.y>=d.y-pad&&p.y<=d.y+d.h+pad);
+    if(i>=0){if(found[i])return;found[i]=1;draw();toast('죄목 하나가 지워졌다');
+      if(found.every(Boolean)){done=true;$('#tip').textContent='진짜 기록이 되살아났다.';setTimeout(()=>go(clear,'XI',1-err*.15,err),1400)}}
+    else{err++;shake($('#forg'));$('#tip').textContent='그곳은 원본과 같다.'}
+  });
+}
+
+/* ---------- XII hanged ---------- */
+function hanged(){
+  let code='',flip=false,done=false,err=0;
+  app.innerHTML=`${hud('XII')}
+  <div class="hang" id="hg">
+    <svg viewBox="0 0 360 150" style="width:100%" aria-hidden="true"><g fill="none" stroke="#8c7a5e" stroke-width="1.4">
+      <path d="M110 150 V70 Q110 20 180 6 Q250 20 250 70 V150"/><path d="M130 150 V76 Q130 36 180 24 Q230 36 230 76 V150"/><path d="M180 24 V150"/><circle cx="168" cy="96" r="4"/><circle cx="192" cy="96" r="4"/></g>
+      <svg x="10" y="0" width="80" height="107" viewBox="0 0 120 160">${angel('XII','sleep')}</svg></svg>
+    <p class="ins">매달린 자의 수에 은둔자의 수를 더하라.<br>그 수가 세계로 가는 문이다.</p>
+    <div class="disp" id="disp">_ _</div>
+    <div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button data-k="del" style="font-size:14px">지움</button><button data-k="0">0</button><button data-k="ok" style="font-size:14px;color:var(--gold)">열기</button></div>
+  </div>
+  <button class="btn ghost mt-auto" id="fl" style="margin-top:16px">거꾸로 매달리기</button>`;
+  const hg=$('#hg'),disp=$('#disp');
+  $('#fl').onclick=()=>{flip=!flip;hg.classList.toggle('flip',flip);$('#fl').textContent=flip?'다시 바로 서기':'거꾸로 매달리기'};
+  $('#pad').onclick=e=>{const b=e.target.closest('button');if(!b||done)return;const k=b.dataset.k;
+    if(k==='del')code=code.slice(0,-1);
+    else if(k==='ok'){if(code==='21'){done=true;disp.textContent='XXI';disp.style.color='var(--gold)';toast('XXI · 세계 — 문이 열린다');setTimeout(()=>go(clear,'XII',1-err*.2,err),1700);return}
+      err++;shake(disp);toast('문은 움직이지 않는다');code=''}
+    else if(code.length<2)code+=k;
+    disp.textContent=code?code.split('').join(' '):'_ _'};
+}
+
+/* ---------- XIII choir ---------- */
+const MASK=`<svg viewBox="0 0 40 60" aria-hidden="true"><g class="bd"><path d="M6 60 L9 30 Q10 18 20 16 Q30 18 31 30 L34 60 Z" fill="#2a2630" stroke="#5a5260" stroke-width=".8"/><path d="M13 30 Q12 8 20 6 Q28 8 27 30 Z" fill="#3a3440"/><ellipse cx="20" cy="21" rx="7" ry="9" fill="#e6dfd2"/><ellipse class="eye" cx="17" cy="20" rx="1.6" ry="2.2" fill="#0c0b0f"/><ellipse class="eye" cx="23" cy="20" rx="1.6" ry="2.2" fill="#0c0b0f"/><path d="M18 26 Q20 27 22 26" stroke="#8a8174" stroke-width=".7" fill="none"/><path class="crk" d="M20 12 L18 18 L21 22 L19 29" stroke="#b3404f" stroke-width="1" fill="none"/></g></svg>`;
+function choir(){
+  const R=[{c:3,n:9,bs:1.06,bt:'2s',sway:0},{c:4,n:16,bs:1.045,bt:'2.3s',sway:.25},{c:5,n:25,bs:1.03,bt:'2.6s',sway:.4}];
+  let r=0,err=0,live=0,busy=false;
+  app.innerHTML=`${hud('XIII')}
+  <div class="top" style="margin-top:10px;font-size:13px"><span class="mute">숨 쉬는 단 한 명을 찾아라</span><span class="gold" id="rd">I / III</span></div>
+  <div class="choir" id="ch"></div>
+  <p class="tip" id="tip">가슴이 오르내리는 자, 눈을 깜빡이는 자.</p>`;
+  const ch=$('#ch');
+  const build=()=>{const k=R[r];live=Math.floor(Math.random()*k.n);ch.style.gridTemplateColumns=`repeat(${k.c},minmax(0,1fr))`;
+    ch.innerHTML=Array.from({length:k.n},(_,i)=>`<button class="mask${i===live?' live':(Math.random()<k.sway?' sway':'')}" data-i="${i}" aria-label="성가대원 ${i+1}" style="--bs:${k.bs};--bt:${k.bt}">${MASK}</button>`).join('');
+    $('#rd').textContent=['I','II','III'][r]+' / III';busy=false};
+  build();
+  ch.onclick=e=>{const b=e.target.closest('.mask');if(!b||busy||b.classList.contains('cracked'))return;
+    if(+b.dataset.i===live){busy=true;b.style.outline='2px solid #d2ad66';r++;
+      if(r>=R.length){$('#tip').textContent='가면이 벗겨진다. 따뜻한 숨결이 느껴진다.';setTimeout(()=>go(clear,'XIII',1-err*.15,err),1500)}
+      else{toast('찾았다. 하지만 성가대가 다시 늘어난다…');setTimeout(build,1100)}}
+    else{err++;b.classList.add('cracked');$('#tip').textContent='금이 간 가면 아래엔 아무도 없었다.'}};
+}
+
+/* ---------- IV trial ---------- */
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+let MEMO=null;
+function trialOpts(){let saved=MEMO;if(!saved){try{saved=JSON.parse(localStorage.getItem('onf-trial-opts-v3')||'null')}catch(e){}}
+  return TRIAL.map((t,qi)=>({q:t.q,o:t.o.map((o,oi)=>[(saved&&saved[qi]&&saved[qi][oi])||o[0],o[1]])}))}
+function trial(){
+  const QS=trialOpts().map(t=>({q:t.q,o:t.o.slice().sort(()=>Math.random()-.5)}));
+  const tally={IV:0,IX:0,X:0,XI:0,XII:0,XIII:0};let i=0,lock=false;
+  const six=['IV','IX','X','XI','XII','XIII'];
+  const draw=()=>{const Q=QS[i];
+    $('#qn').textContent=`${ROMAN[i]} / X`;$('#qq').textContent=Q.q;
+    $('#opts').innerHTML=Q.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="note" aria-hidden="true">✦</span>${o[0]?esc(o[0]):'<span class="dim">(비어 있는 선택지)</span>'}</button>`).join('');
+    const mx=Math.max(1,...Object.values(tally));
+    $('#hl').innerHTML=six.map(k=>`<i style="border-color:${tally[k]?'#d2ad66':'#3a3440'};box-shadow:${tally[k]?`0 0 ${tally[k]/mx*12}px #d2ad66`:'none'}"></i>`).join('')};
+  app.innerHTML=`${hud('IV')}
+  <div style="display:flex;justify-content:center;margin-top:6px">${spr('IV','sleep',96)}</div>
+  <div class="eyebrow center" id="qn"></div>
+  <p class="center" style="font-size:18px;font-weight:600;margin-top:8px;min-height:58px" id="qq"></p>
+  <div class="opts" id="opts"></div>
+  <div class="halos" id="hl" aria-hidden="true"></div>`;
+  draw();
+  $('#opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||lock)return;lock=true;b.classList.add('pick');b.blur();tally[QS[i].o[+b.dataset.j][1]]++;i++;
+    if(i<QS.length){setTimeout(()=>{const o=$('#opts');if(!o)return;o.classList.remove('swap');void o.offsetWidth;o.classList.add('swap');draw();lock=false},450);return}
+    S.done.IV=true;S.perf.IV=0;save();
+    let best='IX',bs=-1;six.forEach(k=>{const sc=tally[k]+(S.perf[k]||0)*1.2;if(sc>bs){bs=sc;best=k}});
+    const perfect=['IX','X','XI','XII','XIII'].every(k=>S.done[k]&&(S.err[k]||0)===0);
+    const v=document.createElement('div');v.className='veil';
+    v.innerHTML=`<div style="display:flex;justify-content:center">${BELL(110)}</div><h2>황제가 왕좌에서 내려온다</h2><p class="mute">그리고 — 열 번째 종이 울린다.</p>`;
+    app.appendChild(v);setTimeout(()=>go(ending,best,perfect),2600)};
+}
+/* ---------- trial editor (선택지 편집) ---------- */
+function editor(){
+  const T=trialOpts();
+  app.innerHTML=`<div class="top"><button class="ib" data-a="title" aria-label="타이틀로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="lat mute" style="font-size:12px">EDITOR</div><div style="width:44px"></div></div>
+  <h2 class="center" style="margin-top:10px">최후의 심문 · 선택지 편집</h2>
+  <p class="center dim" style="font-size:12px;margin-top:4px">각 칸 옆의 표시는 그 선택지가 기울어지는 천사예요.<br>게임 화면에는 천사 표시 없이, 순서가 섞여 나와요.</p>
+  <details style="margin-top:14px;border:1px dashed var(--line);padding:10px 12px"><summary style="cursor:pointer;font-size:14px;color:var(--gold)">목록 한 번에 붙여넣기</summary>
+    <p class="dim" style="font-size:12px;margin:8px 0">메모에 적어 둔 목록을 통째로 붙여넣으세요. <b>[IV] 문장</b>처럼 시작하는 줄만, 위에서부터 순서대로 칸에 들어가요.</p>
+    <textarea id="bulk" rows="7" style="width:100%;background:#0a090c;color:var(--ink);border:1px solid var(--line);font:inherit;font-size:14px;padding:10px"></textarea>
+    <button class="btn ghost" id="imp" style="margin-top:8px">칸에 채우기</button></details>
+  <div class="col" style="gap:18px;margin-top:16px" id="ed">${T.map((t,qi)=>`<div><div class="eyebrow">${ROMAN[qi]}</div><p style="font-size:15px;font-weight:600;margin:4px 0 8px">${esc(t.q)}</p>
+    ${t.o.map((o,oi)=>`<label style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="lat gold" style="font-size:10px;width:40px;flex:none">${o[1]}</span><input class="name" style="height:46px;font-size:15px;text-align:left;padding:0 12px;letter-spacing:0" data-q="${qi}" data-o="${oi}" value="${esc(o[0])}" placeholder="${C[o[1]].name}의 천사 쪽 선택지"></label>`).join('')}</div>`).join('')}</div>
+  <div class="col" style="padding-top:20px"><button class="btn" id="sv">저장하고 심문해 보기</button><button class="btn ghost" id="cp2">선택지 목록 복사</button><button class="btn ghost" id="clr">모두 지우기</button></div>`;
+  const read=()=>TRIAL.map((t,qi)=>t.o.map((_,oi)=>document.querySelector(`[data-q="${qi}"][data-o="${oi}"]`).value.trim()));
+  $('#sv').onclick=()=>{MEMO=read();let ok=true;try{localStorage.setItem('onf-trial-opts-v3',JSON.stringify(MEMO));ok=JSON.parse(localStorage.getItem('onf-trial-opts-v3')||'null')!==null}catch(e){ok=false}toast(ok?'저장했다':'이번 플레이에만 적용했다 (이 화면은 저장을 막고 있어요)');go(trial)};
+  $('#cp2').onclick=async()=>{const v=read();const t=TRIAL.map((q,qi)=>`${qi+1}. ${q.q}\n`+q.o.map((o,oi)=>`  [${o[1]}] ${v[qi][oi]}`).join('\n')).join('\n\n');
+    try{await navigator.clipboard.writeText(t);toast('복사했다')}catch(e){toast('이 환경에서는 복사할 수 없다')}};
+  $('#clr').onclick=()=>{document.querySelectorAll('#ed input').forEach(x=>x.value='');try{localStorage.removeItem('onf-trial-opts-v3')}catch(e){}MEMO=null;toast('비웠다')};
+  $('#imp').onclick=()=>{const lines=$('#bulk').value.split(/\n/).map(l=>l.trim()).filter(l=>/^\[(IV|IX|X|XI|XII|XIII)\]/.test(l));
+    const inputs=[...document.querySelectorAll('#ed input')];let n=0;
+    lines.forEach((l,k)=>{if(inputs[k]){inputs[k].value=l.replace(/^\[[IVX]+\]\s*/,'');n++}});
+    toast(n?`${n}칸을 채웠다`:'[IV] 문장 형식의 줄을 찾지 못했다')};
+}
+
+/* ---------- ending ---------- */
+function ending(partner,perfect,fromBook){
+  const key=perfect?'XXI':partner;
+  if(!S.endings.includes(key))S.endings.push(key);save();
+  const E=END[key],pc=C[partner];
+  const art=`<div style="display:flex;justify-content:center;margin-top:12px">${spr(perfect?'F':partner,'awake',180)}</div>`;
+  const who=perfect?'일곱 번째 천사 · FUSE':`${pc.mem} · ${partner} ${pc.name}`;
+  app.innerHTML=`<div class="center eyebrow" style="margin-top:4px">ENDING ${ENDNO[key]} / 7</div>
+  <div class="ecard" id="card"><div>
+    <div class="lat gold" style="font-size:10px">THE TENTH BELL HAS RUNG</div>
+    <div style="font-size:24px;font-weight:900;margin-top:8px">${E.t}</div>
+    <div class="mute" style="font-size:12px;margin-top:2px">${E.d}</div>
+    ${art}
+    <p style="font-size:14px;margin-top:6px;white-space:pre-line;word-break:keep-all;line-height:1.7">"${E.q}"</p>
+    <div class="gold" style="font-size:15px;font-weight:600;margin-top:8px">${who}</div>
+    <div class="mt-auto" style="width:100%;border-top:1px solid #5a4e3c;padding-top:10px;margin-top:10px">
+      <div style="font-size:15px;font-weight:600">${nm()}</div>
+      <div class="lat dim" style="font-size:8.5px;letter-spacing:.1em;margin-top:2px;white-space:nowrap">THE SEVENTH ANGEL · FUSE${perfect?'':' · PARTNER '+partner}</div>
+      <div class="lat gold" style="font-size:9px;margin-top:6px">ONF · MMXVII — MMXXVII</div>
+    </div>
+  </div></div>
+  <p class="center dim" style="font-size:12px;margin-top:10px">화면을 캡처해서 엔딩 카드를 공유해 보세요</p>
+  <div class="col" style="padding-top:12px"><button class="btn" id="cp">결과 문구 복사</button>
+    ${fromBook?'<button class="btn ghost" data-a="book">도감으로 돌아가기</button>':'<div class="row2"><button class="btn ghost" data-a="book">엔딩 도감</button><button class="btn ghost" data-a="again">다른 엔딩 찾기</button></div>'}</div>`;
+  $('#cp').onclick=async()=>{const t=`[열 번째 종이 울리지 않는 성당]\n${S.name||'퓨즈'} — 일곱 번째 천사\nENDING ${ENDNO[key]}/7 「${E.t}」${perfect?'':'\n파트너 천사: '+partner+' '+pc.name}\n"${E.q.replace(/\n/g,' ')}"\n#ONF #온앤오프 #10주년`;
+    try{await navigator.clipboard.writeText(t);toast('복사했다')}catch(e){toast('이 환경에서는 복사할 수 없다')}};
+}
+function book(){
+  const keys=['IV','IX','X','XI','XII','XIII','XXI'];
+  app.innerHTML=`<div class="top"><button class="ib" data-a="title" aria-label="타이틀로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="lat mute" style="font-size:12px">ENDINGS</div><div class="gold" style="width:44px;text-align:right;font-size:13px">${S.endings.length}/7</div></div>
+  <h2 class="center" style="margin-top:10px">엔딩 도감</h2>
+  <div class="grid3" style="margin-top:16px">${keys.map(k=>{const g=S.endings.includes(k),hid=k==='XXI';
+    const pic=spr(hid?'F':k,g?'awake':'sleep',56,!g);
+    const sub=hid?'일곱 번째 천사':`${C[k].mem} · ${C[k].name}`;
+    return `<button class="slot${g?' got':''}" ${g?`data-a="view" data-id="${k}"`:'disabled'} aria-label="${ENDNO[k]}번 엔딩">${pic}<b>${ENDNO[k]}. ${g?END[k].t:'???'}</b><span>${g?sub:(hid?'히든':C[k].name)}</span></button>`}).join('')}</div>
+  <p class="center dim" style="font-size:12px;margin-top:14px">모은 엔딩을 누르면 카드를 다시 볼 수 있어요.<br>심문의 답과 스테이지 성적에 따라 파트너 천사가 달라져요.</p>
+  <div class="col mt-auto" style="padding-top:18px"><button class="btn" data-a="again">새로 플레이하기</button></div>`;
+}
+
+const PLAY={IX:hermit,X:loop,XI:judgment,XII:hanged,XIII:choir,IV:trial};
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+  const a=b.dataset.a,id=b.dataset.id;
+  if(a==='map')go(map);else if(a==='title')go(title);else if(a==='prologue')go(prologue);
+  else if(a==='intro')go(intro,id);else if(a==='play')go(PLAY[id]);else if(a==='book')go(book);else if(a==='edit')go(editor);else if(a==='view')go(ending,id==='XXI'?'IX':id,id==='XXI',true);
+  else if(a==='again'){const keep={name:S.name,endings:S.endings};S=Object.assign(fresh(),keep);save();go(map)}
+  else if(a==='reset'){const keep={endings:S.endings};S=Object.assign(fresh(),keep);save();go(title)}
+});
+title();
+}
+</script>
+</body>
+</html>
